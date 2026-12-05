@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "moremuse": {
+      "type": "http",
+      "url": "https://www.moremuseai.com/api/mcp",
+      "headers": { "Authorization": "Bearer ${MOREMUSE_API_KEY}" }
+    }
+  }
+}

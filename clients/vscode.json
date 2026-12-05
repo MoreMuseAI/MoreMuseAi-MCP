@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "id": "moremuse-api-key",
+      "type": "promptString",
+      "description": "More Muse AI API key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "moremuse": {
+      "type": "http",
+      "url": "https://www.moremuseai.com/api/mcp",
+      "headers": { "Authorization": "Bearer ${input:moremuse-api-key}" }
+    }
+  }
+}

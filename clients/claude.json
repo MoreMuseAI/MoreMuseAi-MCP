@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "moremuse": {
+      "type": "http",
+      "url": "https://www.moremuseai.com/api/mcp"
+    }
+  }
+}

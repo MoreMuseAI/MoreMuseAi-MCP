@@ -1,0 +1,3 @@
+[mcp_servers.moremuse]
+url = "https://www.moremuseai.com/api/mcp"
+bearer_token_env_var = "MOREMUSE_API_KEY"
