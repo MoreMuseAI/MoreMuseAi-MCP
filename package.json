@@ -2,6 +2,7 @@
   "name": "moremuse-mcp",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "More Muse AI remote MCP connection and optional stdio bridge",
   "type": "module",
   "engines": {

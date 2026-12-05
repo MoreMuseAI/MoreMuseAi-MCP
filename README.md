@@ -172,6 +172,14 @@ The OAuth probe uses a loopback mock and requires an installed Codex CLI. It che
 
 ## Support
 
-Report client configuration issues in [GitHub Issues](https://github.com/MoreMuseAI/MoreMuseAi-MCP/issues). For account questions, use the contact section of the [More Muse AI terms](https://www.moremuseai.com/terms#policy-contact).
+For account questions, use the contact section of the [More Muse AI terms](https://www.moremuseai.com/terms#policy-contact).
 
 Repository documentation and code comments are maintained in English. Add other language editions only when explicitly requested.
+
+## License
+
+[Issues](https://github.com/MoreMuseAI/MoreMuseAi-MCP/issues) · [More Muse AI](https://www.moremuseai.com/) · [Privacy policy](https://www.moremuseai.com/privacy)
+
+The client code, configuration templates, and setup guides in this repository are licensed under the [MIT License](LICENSE).
+
+More Muse AI operates the hosted service separately. Image generation uses your account's Points after you approve the quoted amount.
