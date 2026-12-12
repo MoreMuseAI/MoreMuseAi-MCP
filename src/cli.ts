@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { uploadReference } from './upload.js';
 import { runBridge, safeTransportError } from './bridge.js';
 import { ConfigurationError, connection, remoteTransport } from './connection.js';
 
@@ -9,6 +10,8 @@ const usage = `More Muse AI MCP client
 
   moremuse-mcp [--dev-url URL]                  Run the optional stdio bridge
   moremuse-mcp check [--dev-url URL]            Check credentials and list available tools
+  moremuse-mcp upload-reference <file> [--dev-url URL]
+                                              Upload one image for the same API key
   moremuse-mcp config <client> [--api-key|--stdio]
                                               Print configuration without modifying files
 
@@ -66,6 +69,15 @@ async function main(args: string[]) {
       throw new ConfigurationError('Usage: moremuse-mcp config <client> [--api-key|--stdio]');
     }
     await printConfig(args[1], args[2]);
+    return;
+  }
+  // File access belongs only to an explicit user command, never to the stdio tool surface.
+  if (args[0] === 'upload-reference') {
+    if (!args[1] || args[1].startsWith('--') || !(args.length === 2 || (args.length === 4 && args[2] === '--dev-url'))) {
+      throw new ConfigurationError('Usage: moremuse-mcp upload-reference <file> [--dev-url URL]');
+    }
+    const reference = await uploadReference(connection(args[3]), args[1]);
+    process.stdout.write(`${JSON.stringify(reference)}\n`);
     return;
   }
   const checking = args[0] === 'check';

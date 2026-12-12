@@ -110,14 +110,14 @@ Choose **Connect** or **Authenticate** in your client, then sign in to More Muse
 
 1. Review the requested access.
 2. Choose whether to allow generation and public publishing.
-3. If you enable generation, set a **total connection Points budget**.
+3. For a new OAuth generation connection, check **Monthly limit (Points)**. Adjust the default 500 with the slider or enter 1–1,000,000, then select **Allow access**. The limit resets at 00:00 UTC on the first of each month. Unused capacity expires and no Points are added to your account.
 4. Approve each individual generation's quoted Points amount before submission.
 
 Revoke a connection in **More Muse AI → Settings → API Keys** under the connected app entry. Keep passwords, API keys, and tokens in the browser or the client's secure credential storage.
 
 ## API key fallback
 
-Create a key in **More Muse AI → Settings → API Keys**, choosing discovery access or generation access with a Points budget. Supply the key through the client's secure settings or launch environment as `MOREMUSE_API_KEY`. Keep credentials out of chats, source files, and command arguments.
+Create a key in **More Muse AI → Settings → API Keys**, choosing discovery access or generation access with a lifetime Points limit. Supply the key through the client's secure settings or launch environment as `MOREMUSE_API_KEY`. Keep credentials out of chats, source files, and command arguments.
 
 | Client | Direct HTTP configuration |
 | --- | --- |
@@ -133,11 +133,28 @@ Create a key in **More Muse AI → Settings → API Keys**, choosing discovery a
 2. Call `quote_generation` with supported image options. Show the returned options, Points amount and expiry, then wait for explicit approval of that quote. Quoting does not submit a task or debit Points. Results stay private by default.
 3. Before `generate_image`, save its `quote_id`, a fresh lowercase UUID `request_id`, `max_points` equal to the approved quoted Points and the visibility choice. For private results, omit `category`. A changed or expired unsubmitted quote needs a new quote and approval.
 4. Use `get_generation` with the original `request_id` or returned `task_id` to check progress and recover after an interruption. After a timeout, query the original request before attempting another submission. View returned private site links while signed in, or open **My Creations**.
-5. Use `get_account_usage` and `list_my_generations` for your own Points, connection budget and history. These require generation permission even though they are read-only operations.
+5. Use `get_account_usage` and `list_my_generations` for your own Points, connection budget and history. These require generation permission even though they are read-only operations. Keep `available_points` separate from `key_budget_points` and `key_remaining_points`. Read `key_budget_period` to distinguish `monthly` from `lifetime`. Existing lifetime OAuth grants and personal keys never reset. If the period is missing, leave it unspecified.
+
+Private creation pages (`page_url`) require sign-in. When available, `get_generation` and `list_my_generations` also return a temporary `image_url` and `image_url_expires_at` (Unix seconds) in each output. Anyone with that link can view the image for up to 15 minutes. This does not publish the creation. Keep links out of public chats and logs. To refresh an expired link, read the original task again.
 
 Prompt-source remixing uses `source_creation_id` only when `get_creation` confirms `can_remix_prompt`. Image references use `reference_creation_id` only when it confirms `can_use_reference`. Verify the creation's permissions after search, and use actual returned numeric creation IDs.
 
 Public publishing requires separate permission and explicit approval for the whole batch. Call `list_gallery_categories` first and use the same exact category and `publish: true` in the quote and submission. Image generation is the supported media capability.
+
+## Upload a reference image
+
+Choose a file yourself. The stdio bridge does not expose a tool that reads local paths. After building the [optional client](#optional-development-client), supply a generation-enabled `MOREMUSE_API_KEY` securely and run the command once per file.
+
+```sh
+node dist/cli.js upload-reference ./reference.png
+```
+
+The command checks the original JPEG, PNG or WebP file (up to 10 MiB), then prints only `reference_upload_id`, `width` and `height`. It does not quote or generate. Use the **same account and API key** to quote with the returned IDs. A different key or OAuth connection cannot use these uploads. For an OAuth workflow the host must support uploading the chosen file over that same connection.
+
+1. Call `prepare_reference_upload` with a fresh lowercase UUID `request_id`, MIME `content_type`, byte `size` and lowercase hex `sha256`. If already completed, use the returned reference ID directly.
+2. For a pending intent, send only the original bytes to the unexpired signed HTTPS Cloudflare R2 account URL using a conditional PUT. Verify `Content-Type`, `Cache-Control: no-store`, `If-None-Match: *` and `x-amz-meta-source-sha256`. Reject redirects. Never send credentials or cookies to storage or share signed URLs.
+3. After HTTP 2xx or 412, call `complete_reference_upload` with the original `upload_id`. Protocol clients retry interrupted steps with the same IDs and inputs. Each reference expires 24 hours after its first preparation.
+4. Pass unique, ordered `reference_upload_ids` at the top level of `quote_generation`. Count any verified `reference_creation_id` first. Stay within six total references and the selected model's `max_reference_images`. A missing or zero limit means no references. Approve the new quote before submission. The frozen quote supplies the references to `generate_image`.
 
 ## Optional development client
 
@@ -157,7 +174,7 @@ node dist/cli.js config vscode
 
 With `MOREMUSE_API_KEY` supplied securely to the process, `node dist/cli.js check` connects and lists tool names. Start `node /absolute/path/to/moremuse-mcp/dist/cli.js` for a generic stdio host. The bridge forwards MCP messages, rejects redirects and leaves interrupted generation recovery to the caller.
 
-For an explicit local backend, supply a separate `MOREMUSE_DEV_API_KEY` and use `--dev-url http://127.0.0.1:8000/api/mcp` with the bridge or `check`.
+For an explicit local backend, supply a separate `MOREMUSE_DEV_API_KEY` and use `--dev-url http://127.0.0.1:8000/api/mcp` with the bridge, `check` or `upload-reference <file>`.
 
 Run local verification.
 
